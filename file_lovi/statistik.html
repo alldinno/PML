@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Statistik - HydroHabit</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background: #e3f2fd;
+        margin: 0;
+      }
+      .navbar {
+        background: #0288d1;
+        padding: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .navbar a {
+        color: white;
+        padding: 10px 15px;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .navbar a:hover {
+        background: #0277bd;
+        border-radius: 5px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      h2 {
+        color: #0277bd;
+      }
+
+      /* Bar Chart (CSS-only) */
+      .chart-container {
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        height: 150px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+      .chart-bar {
+        width: 12%;
+        background: #03a9f4;
+        text-align: center;
+        color: #333;
+        font-size: 12px;
+      }
+      .chart-bar span {
+        display: block;
+        font-weight: bold;
+        color: black;
+      }
+
+      /* Progress Bar */
+      .habit-stat {
+        margin-bottom: 15px;
+      }
+      .habit-stat p {
+        margin: 0 0 5px;
+      }
+      .progress-bar {
+        width: 100%;
+        background: #e0e0e0;
+        border-radius: 5px;
+        height: 20px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: #4caf50;
+        border-radius: 5px;
+        text-align: right;
+        color: white;
+        padding-right: 5px;
+        box-sizing: border-box;
+        /* Tambahkan transisi untuk efek yang bagus */
+        transition: width 0.5s ease-in-out;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="statistik.html">Statistik</a>
+      <a href="achievements.html">Pencapaian</a>
+      <a href="pengaturan.html">Pengaturan</a>
+    </nav>
+
+    <h2>Statistik Mingguan</h2>
+
+    <div class="card">
+      <h3>Konsumsi Air (Gelas)</h3>
+      <div class="chart-container">
+        <div class="chart-bar" style="height: 70%"><span>6</span>Sen</div>
+        <div class="chart-bar" style="height: 100%"><span>8</span>Sel</div>
+        <div class="chart-bar" style="height: 50%"><span>4</span>Rab</div>
+        <div class="chart-bar" style="height: 75%"><span>7</span>Kam</div>
+        <div class="chart-bar" style="height: 100%"><span>8</span>Jum</div>
+        <div class="chart-bar" style="height: 100%"><span>8</span>Sab</div>
+        <div class="chart-bar" style="height: 60%"><span>5</span>Min</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Ringkasan Habit (Minggu Ini)</h3>
+
+      <div class="habit-stat">
+        <p id="stat-p-water">💧 Minum Air (0/7 hari)</p>
+        <div class="progress-bar">
+          <div id="stat-fill-water" class="progress-fill" style="width: 0%">
+            0%
+          </div>
+        </div>
+      </div>
+
+      <div class="habit-stat">
+        <p id="stat-p-olahraga">🏋️ Olahraga (0/7 hari)</p>
+        <div class="progress-bar">
+          <div id="stat-fill-olahraga" class="progress-fill" style="width: 0%">
+            0%
+          </div>
+        </div>
+      </div>
+
+      <div class="habit-stat">
+        <p id="stat-p-buku">📚 Baca Buku (0/7 hari)</p>
+        <div class="progress-bar">
+          <div id="stat-fill-buku" class="progress-fill" style="width: 0%">
+            0%
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // 1. Ambil data habit dari LocalStorage
+        const habits = JSON.parse(localStorage.getItem("habits")) || [];
+
+        // 2. Helper untuk update progress bar
+        //    (Simulasi 1 hari dari 7 hari)
+        function updateStat(habitName, pId, progressFillId, icon) {
+          const habit = habits.find((h) => h.text === habitName);
+          const pElement = document.getElementById(pId);
+          const fillElement = document.getElementById(progressFillId);
+
+          if (habit && habit.completed) {
+            // Tampilkan progres 1/7 hari (simulasi 14.3%)
+            pElement.textContent = `${icon} ${habitName} (1/7 hari)`;
+            fillElement.style.width = "14.3%";
+            fillElement.textContent = "14%";
+          } else {
+            // Tampilkan progres 0/7 hari
+            pElement.textContent = `${icon} ${habitName} (0/7 hari)`;
+            fillElement.style.width = "0%";
+            fillElement.textContent = "0%";
+          }
+        }
+
+        // 3. Panggil fungsi untuk setiap habit inti
+        updateStat(
+          "Minum Air 8 Gelas",
+          "stat-p-water",
+          "stat-fill-water",
+          "💧"
+        );
+        updateStat("Olahraga", "stat-p-olahraga", "stat-fill-olahraga", "🏋️");
+        updateStat("Baca Buku", "stat-p-buku", "stat-fill-buku", "📚");
+      });
+    </script>
+  </body>
+</html>

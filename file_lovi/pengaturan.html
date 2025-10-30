@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Pengaturan - HydroHabit</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background: #fafafa;
+        margin: 0;
+      }
+      .navbar {
+        background: #0288d1;
+        padding: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .navbar a {
+        color: white;
+        padding: 10px 15px;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .navbar a:hover {
+        background: #0277bd;
+        border-radius: 5px;
+      }
+
+      .setting-group {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+      .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+      }
+      .setting-item:last-child {
+        border-bottom: none;
+      }
+
+      .setting-item label {
+        font-weight: bold;
+        color: #333;
+      }
+      .setting-item .control {
+        text-align: right;
+      }
+
+      /* Style khusus untuk berbagai kontrol */
+      .control input[type="text"] {
+        border: none;
+        text-align: right;
+        font-size: 16px;
+        color: #555;
+      }
+      .control select {
+        border: none;
+        background: transparent;
+        font-size: 16px;
+        color: #555;
+      }
+      .control input[type="checkbox"] {
+        transform: scale(1.2);
+      }
+      .logout-link {
+        color: #e53935;
+        text-decoration: none;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="statistik.html">Statistik</a>
+      <a href="achievements.html">Pencapaian</a>
+      <a href="pengaturan.html">Pengaturan</a>
+    </nav>
+
+    <h2>Pengaturan</h2>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <label>Nama</label>
+        <div class="control">
+          <input type="text" value="Dino" id="user-name-input" />
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <label>Target Minum Harian</label>
+        <div class="control">
+          <select>
+            <option>6 Gelas</option>
+            <option selected>8 Gelas</option>
+            <option>10 Gelas</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>Ukuran Gelas Kustom</label>
+        <div class="control">
+          <select>
+            <option selected>Gelas (250ml)</option>
+            <option>Botol (600ml)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <label>Interval Pengingat</label>
+        <div class="control">
+          <select>
+            <option>Mati</option>
+            <option selected>Setiap 90 Menit</option>
+            <option>Setiap 120 Menit</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>Pengingat Cerdas</label>
+        <div class="control">
+          <input type="checkbox" checked />
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <a
+          href="login.html"
+          class="logout-link"
+          style="width: 100%; text-align: center"
+          >Logout</a
+        >
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        // Ganti querySelector agar lebih spesifik
+        const nameInput = document.getElementById('user-name-input');
+        
+        // 1. Baca nama dari LocalStorage dan tampilkan
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+          nameInput.value = storedName;
+        }
+
+        // 2. Simpan nama baru jika diubah
+        nameInput.addEventListener('change', (event) => {
+          const newName = event.target.value.trim();
+          if (newName) {
+            localStorage.setItem('userName', newName);
+            alert("Nama berhasil diperbarui!");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

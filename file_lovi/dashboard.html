@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Dashboard - HydroHabit</title>
+    <style>
+      /* ... (CSS Anda tetap sama, tidak perlu disalin ulang) ... */
+      body { font-family: sans-serif; background: #e3f2fd; padding: 20px; margin: 0; }
+      .navbar { background: #0288d1; padding: 10px; text-align: center; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); }
+      .navbar a { color: white; padding: 10px 15px; text-decoration: none; font-weight: bold; }
+      .navbar a:hover { background: #0277bd; border-radius: 5px; }
+      .card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); }
+      h2 { color: #0277bd; }
+      .streak-card { text-align: center; }
+      .streak-card .icon { font-size: 40px; }
+      .streak-card h3 { margin: 5px 0; }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="statistik.html">Statistik</a>
+      <a href="achievements.html">Pencapaian</a>
+      <a href="pengaturan.html">Pengaturan</a>
+    </nav>
+
+    <h2 id="user-greeting">Halo, ... 👋</h2>
+
+    <div class="card streak-card">
+      <div class="icon">🔥</div>
+      <h3 id="streak-text">Streak Saat Ini: 0 Hari!</h3>
+      <p>Teruskan! Kamu hebat!</p>
+    </div>
+
+    <div class="card">
+      <h3>Konsumsi Air Hari Ini</h3>
+      <p id="water-progress">0 dari 8 gelas</p>
+    </div>
+
+    <div class="card">
+      <h3>Habit Aktif</h3>
+      <ul id="habit-list-summary">
+        <li>Memuat habit...</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Pencapaian Terbaru</h3>
+      <p id="achievement-summary">Belum ada pencapaian baru. - <a href="achievements.html">Lihat semua</a></p>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        // 1. Ambil data dari LocalStorage
+        const userName = localStorage.getItem('userName') || 'Dino';
+        const habits = JSON.parse(localStorage.getItem('habits')) || [];
+
+        // 2. Update Sapaan Pengguna
+        document.getElementById('user-greeting').textContent = `Halo, ${userName} 👋`;
+
+        // 3. Update Kartu Habit
+        const habitListSummary = document.getElementById('habit-list-summary');
+        habitListSummary.innerHTML = ''; // Kosongkan
+        
+        if (habits.length > 0) {
+          habits.forEach(habit => {
+            const li = document.createElement('li');
+            li.textContent = `${habit.completed ? '✅' : '🕘'} ${habit.text}`;
+            habitListSummary.appendChild(li);
+          });
+        } else {
+          habitListSummary.innerHTML = '<li>Belum ada habit. Tambahkan di menu Tracker!</li>';
+        }
+
+        // 4. Analisa Habit Inti (Minum Air)
+        const minumAirHabit = habits.find(h => h.text === 'Minum Air 8 Gelas');
+        
+        if (minumAirHabit) {
+          const waterProgress = document.getElementById('water-progress');
+          if (minumAirHabit.completed) {
+            waterProgress.textContent = '8 dari 8 gelas ✅';
+            
+            // 5. Update Pencapaian Terbaru (jika minum selesai)
+            document.getElementById('achievement-summary').innerHTML = '💧 Peminum Pemula! - <a href="achievements.html">Lihat semua</a>';
+            
+            // 6. Update Streak (Simulasi Sederhana untuk demo)
+            document.getElementById('streak-text').textContent = 'Streak Saat Ini: 1 Hari!';
+          } else {
+            waterProgress.textContent = '0 dari 8 gelas ❌';
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

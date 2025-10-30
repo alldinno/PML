@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar - HydroHabit</title>
+    <style>
+      body {
+        background: #e1f5fe;
+        font-family: "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 300px;
+        text-align: center;
+      }
+
+      h2 {
+        color: #0277bd;
+        margin-bottom: 20px;
+      }
+
+      input {
+        width: 93%; /* Disesuaikan agar padding tidak overflow */
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: 1px solid #90caf9;
+        font-size: 14px;
+      }
+
+      button {
+        background: #0288d1;
+        color: white;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #0277bd;
+      }
+
+      p {
+        font-size: 14px;
+        margin-top: 15px;
+        color: #555;
+      }
+
+      a {
+        color: #0288d1;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Buat Akun HydroHabit</h2>
+
+      <input type="text" id="name" placeholder="Nama Lengkap" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Kata Sandi" required />
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Ulangi Kata Sandi"
+        required
+      />
+
+      <button onclick="registerUser()">Daftar</button>
+
+      <p>Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+    </div>
+
+    <script>
+      function registerUser() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const confirmPassword = document
+          .getElementById("confirmPassword")
+          .value.trim();
+
+        if (!name || !email || !password || !confirmPassword) {
+          alert("Lengkapi semua kolom terlebih dahulu!");
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          alert("Kata sandi tidak sama!");
+          return;
+        }
+
+        // --- PERUBAHAN DI SINI ---
+        // Simpan nama pengguna ke LocalStorage
+        localStorage.setItem('userName', name);
+        // --- AKHIR PERUBAHAN ---
+
+        alert("Pendaftaran berhasil! Selamat datang di HydroHabit 💧");
+        // Arahkan ke halaman login setelah berhasil
+        window.location.href = "login.html";
+      }
+    </script>
+  </body>
+</html>

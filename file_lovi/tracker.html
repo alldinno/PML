@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Tracker - HydroHabit</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #fafafa;
+        padding: 20px;
+        margin: 0;
+      }
+      .navbar {
+        background: #0288d1;
+        padding: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .navbar a {
+        color: white;
+        padding: 10px 15px;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .navbar a:hover {
+        background: #0277bd;
+        border-radius: 5px;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: auto;
+      }
+
+      /* PERBAIKAN: class="add-form" */
+      .add-form {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .add-form input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      .add-form button {
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 0 20px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      #habit-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .habit-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .habit-text-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .habit-text-wrapper span {
+        cursor: pointer;
+        font-size: 17px;
+      }
+      .habit-text-wrapper span.completed {
+        text-decoration: line-through;
+        color: #9e9e9e;
+      }
+      .achievement-icon {
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .achievement-icon:hover {
+        transform: scale(1.2);
+      }
+
+      .habit-controls {
+        display: flex;
+        gap: 10px;
+      }
+      .edit-btn {
+        background: #ffc107;
+        color: black;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+      .delete-btn {
+        background: #e53935;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+
+      #modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      #modal-content {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        max-width: 400px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+      #modal-content h3 {
+        color: #0277bd;
+        margin-top: 0;
+      }
+      #modal-content p {
+        white-space: pre-wrap;
+      }
+      #modal-close-btn {
+        background: #0288d1;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="tracker.html">Tracker</a>
+      <a href="statistik.html">Statistik</a>
+      <a href="achievements.html">Pencapaian</a>
+      <a href="pengaturan.html">Pengaturan</a>
+    </nav>
+
+    <div class="container">
+      <h2>Tracker Harian</h2>
+
+      <form class="add-form" id="add-habit-form">
+        <input
+          type="text"
+          id="habit-input"
+          placeholder="Tulis habit baru..."
+          required
+        />
+        <button type="submit">+ Tambah</button>
+      </form>
+
+      <ul id="habit-list"></ul>
+    </div>
+
+    <div id="modal-overlay">
+      <div id="modal-content">
+        <h3 id="modal-title">Info Pencapaian</h3>
+        <p id="modal-message">Ini adalah pesan default.</p>
+        <button id="modal-close-btn">Mengerti</button>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const habitForm = document.getElementById("add-habit-form");
+        const habitInput = document.getElementById("habit-input");
+        const habitList = document.getElementById("habit-list");
+
+        const modalOverlay = document.getElementById("modal-overlay");
+        const modalTitle = document.getElementById("modal-title");
+        const modalMessage = document.getElementById("modal-message");
+        const modalCloseBtn = document.getElementById("modal-close-btn");
+
+        const coreHabits = ["Minum Air 8 Gelas", "Olahraga", "Baca Buku"];
+
+        function showAchievementInfo(habitText) {
+          let title = "🏆 Info Pencapaian 🏆";
+          let message = "";
+
+          if (habitText === "Minum Air 8 Gelas") {
+            message =
+              "Menyelesaikan habit ini akan menambah progres untuk:\n\n• Peminum Pemula\n• Raja Hidrasi";
+          } else if (habitText === "Olahraga") {
+            message =
+              "Menyelesaikan habit ini akan menambah progres untuk:\n\n• Atlet";
+          } else if (habitText === "Baca Buku") {
+            message =
+              "Menyelesaikan habit ini akan menambah progres untuk:\n\n• Kutu Buku";
+          }
+
+          message +=
+            "\n\nMenyelesaikan SEMUA habit inti setiap hari juga akan menambah progres 'Runtunan Sempurna'.";
+
+          modalTitle.textContent = title;
+          modalMessage.textContent = message;
+          modalOverlay.style.display = "flex";
+        }
+
+        function closeModal() {
+          modalOverlay.style.display = "none";
+        }
+
+        modalCloseBtn.addEventListener("click", closeModal);
+        modalOverlay.addEventListener("click", (event) => {
+          if (event.target === modalOverlay) {
+            closeModal();
+          }
+        });
+
+        function editHabit(habitId, currentText) {
+          const newText = prompt("Edit habit Anda:", currentText);
+          if (
+            coreHabits.includes(currentText) &&
+            (!newText || newText.trim() === "")
+          ) {
+            alert("Habit utama tidak boleh dikosongkan!");
+            return;
+          }
+          if (newText && newText.trim() !== "") {
+            const habits = getHabitsFromStorage();
+            if (
+              coreHabits.includes(currentText) &&
+              !coreHabits.includes(newText.trim())
+            ) {
+              if (
+                !confirm(
+                  "Ini adalah habit pencapaian. Mengubahnya dapat memutus progres pencapaian Anda. Lanjutkan?"
+                )
+              ) {
+                return;
+              }
+            }
+            const updatedHabits = habits.map((habit) => {
+              if (habit.id === habitId) {
+                habit.text = newText.trim();
+              }
+              return habit;
+            });
+            saveHabitsToStorage(updatedHabits);
+            loadHabits();
+          }
+        }
+
+        function createHabitElement(habit) {
+          const li = document.createElement("li");
+          li.className = "habit-item";
+          li.dataset.id = habit.id;
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "habit-text-wrapper";
+
+          if (coreHabits.includes(habit.text)) {
+            const icon = document.createElement("span");
+            icon.className = "achievement-icon";
+            icon.textContent = "🏆";
+            icon.title = "Klik untuk info pencapaian";
+
+            icon.addEventListener("click", () => {
+              showAchievementInfo(habit.text);
+            });
+
+            wrapper.appendChild(icon);
+          }
+
+          const span = document.createElement("span");
+          span.textContent = habit.text;
+          if (habit.completed) {
+            span.className = "completed";
+          }
+          span.addEventListener("click", () => toggleHabit(habit.id));
+
+          wrapper.appendChild(span);
+
+          const controls = document.createElement("div");
+          controls.className = "habit-controls";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "edit-btn";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () =>
+            editHabit(habit.id, habit.text)
+          );
+          controls.appendChild(editBtn);
+
+          if (!coreHabits.includes(habit.text)) {
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Hapus";
+            deleteBtn.addEventListener("click", () => deleteHabit(habit.id));
+            controls.appendChild(deleteBtn);
+          }
+
+          li.appendChild(wrapper);
+          li.appendChild(controls);
+          habitList.appendChild(li);
+        }
+
+        function loadHabits() {
+          habitList.innerHTML = "";
+          const habits = getHabitsFromStorage();
+          if (habits.length === 0) {
+            // --- INI ADALAH TRACKER TERKAIT ---
+            const defaultHabits = [
+              {
+                id: Date.now() + 1,
+                text: "Minum Air 8 Gelas",
+                completed: false,
+              },
+              { id: Date.now() + 2, text: "Olahraga", completed: false },
+              { id: Date.now() + 3, text: "Baca Buku", completed: false },
+            ];
+            // --- AKHIR TRACKER TERKAIT ---
+
+            saveHabitsToStorage(defaultHabits);
+            defaultHabits.forEach(createHabitElement);
+          } else {
+            habits.sort((a, b) => {
+              const aIsCore = coreHabits.includes(a.text);
+              const bIsCore = coreHabits.includes(b.text);
+              if (aIsCore && !bIsCore) return -1;
+              if (!aIsCore && bIsCore) return 1;
+              return 0;
+            });
+            habits.forEach(createHabitElement);
+          }
+        }
+        function addHabit(event) {
+          event.preventDefault();
+          const habitText = habitInput.value.trim();
+          if (habitText === "") return;
+          if (coreHabits.includes(habitText)) {
+            alert("Habit utama '" + habitText + "' sudah ada.");
+            return;
+          }
+          const newHabit = {
+            id: Date.now(),
+            text: habitText,
+            completed: false,
+          };
+          const habits = getHabitsFromStorage();
+          habits.push(newHabit);
+          saveHabitsToStorage(habits);
+          loadHabits();
+          habitInput.value = "";
+        }
+
+        // --- PERBAIKAN DI SINI ---
+        function toggleHabit(habitId) {
+          const habits = getHabitsFromStorage(); // Diubah dari getHabitsToStorage
+          const updatedHabits = habits.map((habit) => {
+            if (habit.id === habitId) {
+              habit.completed = !habit.completed;
+            }
+            return habit;
+          });
+          saveHabitsToStorage(updatedHabits);
+          loadHabits();
+        }
+        function deleteHabit(habitId) {
+          const habits = getHabitsFromStorage(); // Diubah dari getHabitsToStorage
+          const remainingHabits = habits.filter(
+            (habit) => habit.id !== habitId
+          );
+          saveHabitsToStorage(remainingHabits);
+          loadHabits();
+        }
+        // --- AKHIR PERBAIKAN ---
+
+        function getHabitsFromStorage() {
+          return JSON.parse(localStorage.getItem("habits")) || [];
+        }
+        function saveHabitsToStorage(habits) {
+          localStorage.setItem("habits", JSON.stringify(habits));
+        }
+
+        habitForm.addEventListener("submit", addHabit);
+        loadHabits();
+      });
+    </script>
+  </body>
+</html>
